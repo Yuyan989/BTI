@@ -80,7 +80,7 @@ winsor2 ZSCORE  $xlist  , replace cuts(1 99)
 
 save  "$root/process/reg_data.dta",replace
 
-				*****************************************
+					 *****************************************
 
                      ******   Empirical analysis   ***********
 
@@ -101,3 +101,16 @@ logout,save(Table1.doc) word replace:tabstat  ZSCORE DID  $xlist, stat(count mea
 ********   table 2. Analysis of correlation ***********
 
 asdoc pwcorr ZSCORE DID $xlist, star(all) replace   title("Correlation_coefficient") save(Table2.doc)
+
+
+*********   Table 3. Basic regression  ***********  
+
+
+reghdfe ZSCORE  DID
+outreg2 using Table3.doc,replace tstat bdec(4) tdec(4) rdec(4) ctitle(ZSCORE)  keep(DID $xlist) addtext(bank fe, no, year fe, no, city*year fe, no)
+
+reghdfe ZSCORE  DID ,  absorb( i.year) cluster (i.year#i.city1)
+outreg2 using Table3.doc,append tstat bdec(4) tdec(4) rdec(4) ctitle(ZSCORE)  keep(DID $xlist ) addtext(bank fe, no, year fe, yes, city*year fe, no)
+
+reghdfe ZSCORE   DID  ,  absorb( i.year#city1) cluster (i.year#city1 )
+outreg2 using Table3.doc,append tstat bdec(4) tdec(4) rdec(4) ctitle(ZSCORE)  keep(DID $xlist ) addtext(bank fe, no, year fe, no, city*year fe, yes)
