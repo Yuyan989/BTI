@@ -79,3 +79,25 @@ global xlist  "  Size    CIR   CAR   Loan_ratio   LLP  Profit  "
 winsor2 ZSCORE  $xlist  , replace cuts(1 99)
 
 save  "$root/process/reg_data.dta",replace
+
+					 *****************************************
+
+                     ******   Empirical analysis   ***********
+
+                     *****************************************
+
+ 
+use "$root/process/reg_data.dta",clear
+
+cd "$root/output/"
+
+global xlist  "Size CIR CAR Loan_ratio LLP Profit"
+summarize ZSCORE DID $xlist
+
+******   Table 1. Summary statistics  ***********
+
+logout,save(Table1.doc) word replace:tabstat  ZSCORE DID  $xlist, stat(count mean sd max min) col(stat)  format(%10.2f)
+
+********   table 2. Analysis of correlation ***********
+
+asdoc pwcorr ZSCORE DID $xlist, star(all) replace   title("Correlation_coefficient") save(Table2.doc)
