@@ -2,5 +2,7 @@
 *.csv
 *.dta
 *.docx
+*.doc
 *.rtf
 *.pdf
+*.txt
