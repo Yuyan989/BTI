@@ -114,3 +114,11 @@ outreg2 using Table3.doc,append tstat bdec(4) tdec(4) rdec(4) ctitle(ZSCORE)  ke
 
 reghdfe ZSCORE   DID  ,  absorb( i.year#city1) cluster (i.year#city1 )
 outreg2 using Table3.doc,append tstat bdec(4) tdec(4) rdec(4) ctitle(ZSCORE)  keep(DID $xlist ) addtext(bank fe, no, year fe, no, city*year fe, yes)
+
+*********  Add pricise controls ***********  
+reghdfe ZSCORE DID $xlist,  absorb( i.year#city1) cluster (i.year#city1)
+outreg2 using Table3.doc,append tstat bdec(4) tdec(4) rdec(4) ctitle(ZSCORE)  keep(DID $xlist ) addtext(bank fe, no, year fe, no, city*year fe, yes)
+
+reghdfe ZSCORE  DID $xlist,  absorb(i.id i.year#city1) cluster (i.year#i.city1)
+outreg2 using Table3.doc,append tstat bdec(4) tdec(4) rdec(4) ctitle(ZSCORE)  keep(DID $xlist ) addtext(bank fe, yes, year fe, no, city*year fe, yes)
+
