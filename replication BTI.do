@@ -29,3 +29,53 @@ drop if _merge==2
 drop _merge
 drop if bank_name==""
 save "$root/process/combined_date.dta",replace
+
+********************************
+
+*  Data compliance processing  *
+
+********************************
+
+
+use  "$root/process/combined_date.dta",clear
+*  Generate the policy shock variable                                      
+gen t=0
+replace t=1 if year>=policy_ori & policy_ori<=.
+egen treat = max(t), by(bank_name)
+gen DID=treat*t
+
+*Samples with missing main variables were deleted
+drop if ZSCORE==.
+drop if Size==.
+drop if CIR==.
+drop if CAR==.
+drop if Loan_ratio==.
+drop if Profit==.
+drop if LLP==.
+*Provinces with a small number of sample observations are deleted
+drop if province=="西藏自治区"
+drop if province=="海南省"
+*Delete rural banks
+drop if strmatch(bank_name, "*村镇*")   //删除村镇银行
+
+*Generation of variables and Data Audit
+summarize ZSCORE DID $xlist //to ensure no missing value in panel
+
+gen ownership=1   //SOE
+replace ownership=0 if nature=="中外合资企业" | nature=="民营企业" | nature=="公众企业"  //Others
+
+gen above_mark=0
+bys year:egen  median_mark=median(marketization)
+replace above_mark=1 if marketization>=median_mark
+
+tab ownership above_mark // to ensure 1 + 0 = 3384 obs
+
+egen city1 = group(city)
+egen id = group(bank_name)
+
+*Winsorization of main variables
+global xlist  "  Size    CIR   CAR   Loan_ratio   LLP  Profit  "
+
+winsor2 ZSCORE  $xlist  , replace cuts(1 99)
+
+save  "$root/process/reg_data.dta",replace
