@@ -139,3 +139,47 @@ reghdfe ZSCORE DID $xlist if above_mark==0, absorb( i.id i.city1#i.year)  cluste
 outreg2 using Table4.doc,append tstat bdec(4) tdec(4) rdec(4) ctitle("low")  keep(DID  $xlist ) addtext(bank fe, yes,city*year fe, yes)
 reghdfe ZSCORE DID $xlist if above_mark==1, absorb( i.id i.city1#i.year)  cluster (city1#i.year) //inconsistent with original version
 outreg2 using Table4.doc,append tstat bdec(4) tdec(4) rdec(4) ctitle("high")  keep(DID  $xlist ) addtext(bank fe, yes,city*year fe, yes)
+
+ *****   Table 5. Cross-sectional Analysis Interaction Method ******
+
+* 1. Ownership
+gen DID_state = DID * ownership
+
+reghdfe ZSCORE DID DID_state $xlist, absorb(i.id i.city1#i.year) cluster(city1#i.year)
+estimates store pooled_state
+
+lincom DID + DID_state
+test DID_state
+
+outreg2 using Table5.doc, replace tstat bdec(4) tdec(4) rdec(4) ctitle("Pooled_state") ///
+ keep(DID DID_state $xlist) addtext(bank fe, yes,city*year fe, yes)
+
+* 2. Listed vs Unlisted
+gen listed_dum = .
+replace listed_dum = 1 if listed == "yes"
+replace listed_dum = 0 if listed == "no"
+gen DID_listed = DID * listed_dum
+
+reghdfe ZSCORE DID DID_listed $xlist, absorb(i.id i.city1#i.year) cluster(city1#i.year)
+estimates store pooled_listed
+
+lincom DID + DID_listed
+test DID_listed //insignificant
+
+outreg2 using Table5.doc, append tstat bdec(4) tdec(4) rdec(4) ctitle("Pooled_listed") ///
+ keep(DID DID_listed $xlist) addtext(bank fe, yes,city*year fe, yes)
+
+* 3. Above-mark (above_mark == 0 vs == 1)
+gen DID_am = DID * above_mark
+
+reghdfe ZSCORE DID DID_am $xlist, absorb(i.id i.city1#i.year) cluster(city1#i.year)
+estimates store pooled_am
+
+lincom DID + DID_am
+test DID_am //insignificant
+
+outreg2 using Table5.doc, append tstat bdec(4) tdec(4) rdec(4) ctitle("Pooled_am") ///
+ keep(DID DID_am $xlist) addtext(bank fe, yes,city*year fe, yes)
+
+
+********* END *********** 
