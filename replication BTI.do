@@ -122,3 +122,20 @@ outreg2 using Table3.doc,append tstat bdec(4) tdec(4) rdec(4) ctitle(ZSCORE)  ke
 reghdfe ZSCORE  DID $xlist,  absorb(i.id i.year#city1) cluster (i.year#i.city1)
 outreg2 using Table3.doc,append tstat bdec(4) tdec(4) rdec(4) ctitle(ZSCORE)  keep(DID $xlist ) addtext(bank fe, yes, year fe, no, city*year fe, yes)
 
+
+*****   Table 4. Cross-sectional Analysis following Original Method ****** 
+reghdfe ZSCORE DID  $xlist if ownership==0, absorb( i.id i.city1#i.year)  cluster (city1#i.year)
+outreg2 using Table4.doc,replace tstat bdec(4) tdec(4) rdec(4) ctitle("Private banks")  keep(DID  $xlist ) addtext(bank fe, yes,city*year fe, yes)
+reghdfe ZSCORE DID $xlist if ownership==1, absorb( i.id i.city1#i.year)  cluster (city1#i.year)
+outreg2 using Table4.doc,append tstat bdec(4) tdec(4) rdec(4) ctitle("State-owned banks")  keep(DID  $xlist ) addtext(bank fe, yes,city*year fe, yes)
+ 
+ 
+reghdfe ZSCORE DID $xlist if listed=="yes", absorb( i.id i.city1#i.year)  cluster (city1#i.year)
+outreg2 using Table4.doc,append tstat bdec(4) tdec(4) rdec(4) ctitle("listed")  keep(DID  $xlist ) addtext(bank fe, yes,city*year fe, yes)
+reghdfe ZSCORE DID $xlist if listed=="no", absorb( i.id i.city1#i.year)  cluster (city1#i.year)
+outreg2 using Table4.doc,append tstat bdec(4) tdec(4) rdec(4) ctitle("unlisted")  keep(DID  $xlist ) addtext(bank fe, yes,city*year fe, yes)
+
+reghdfe ZSCORE DID $xlist if above_mark==0, absorb( i.id i.city1#i.year)  cluster (city1#i.year) //inconsistent with original version
+outreg2 using Table4.doc,append tstat bdec(4) tdec(4) rdec(4) ctitle("low")  keep(DID  $xlist ) addtext(bank fe, yes,city*year fe, yes)
+reghdfe ZSCORE DID $xlist if above_mark==1, absorb( i.id i.city1#i.year)  cluster (city1#i.year) //inconsistent with original version
+outreg2 using Table4.doc,append tstat bdec(4) tdec(4) rdec(4) ctitle("high")  keep(DID  $xlist ) addtext(bank fe, yes,city*year fe, yes)
